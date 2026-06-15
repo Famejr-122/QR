@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="QRGen Pro — Generate beautiful, customizable QR codes instantly. Free, fast, and no sign-up required.">
+<title>QRGen Pro — Generate QR Codes Instantly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+/* ── CSS Variables ───────────────────────────────────────────────────────── */
+:root {
+  --blue:#6366F1; --blue2:#818CF8; --blue-dark:#4F46E5;
+  --purple:#A855F7; --pink:#EC4899; --green:#10B981; --amber:#F59E0B;
+  --grad: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%);
+  --grad2: linear-gradient(135deg, #6366F1, #A855F7);
+  --radius:16px; --radius-sm:10px; --radius-lg:24px;
+  --t: 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="dark"] {
+  --bg:#0A0A0F; --bg2:#0F0F1A; --bg3:#141428;
+  --surface:#16162A; --surface2:#1C1C35; --surface3:#22223F;
+  --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+  --text:#F8F8FF; --text2:#C4C4D4; --text3:#8888A8; --text4:#55556A;
+  --glass:rgba(22,22,42,0.7); --glow:rgba(99,102,241,0.25);
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg:0 16px 64px rgba(0,0,0,0.6);
+  --input-bg:rgba(255,255,255,0.05);
+}
+[data-theme="light"] {
+  --bg:#F4F4FF; --bg2:#EEEEFF; --bg3:#E8E8FF;
+  --surface:#FFFFFF; --surface2:#F8F8FF; --surface3:#EFEFFF;
+  --border:rgba(0,0,0,0.07); --border2:rgba(0,0,0,0.12);
+  --text:#0A0A1F; --text2:#2A2A4A; --text3:#5A5A7A; --text4:#9A9AB8;
+  --glass:rgba(255,255,255,0.75); --glow:rgba(99,102,241,0.15);
+  --shadow:0 4px 24px rgba(99,102,241,0.1);
+  --shadow-lg:0 16px 64px rgba(99,102,241,0.18);
+  --input-bg:rgba(0,0,0,0.04);
+}
+
+/* ── Reset ───────────────────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;transition:background var(--t),color var(--t)}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none}
+a{text-decoration:none;color:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+/* ── Navbar ──────────────────────────────────────────────────────────────── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:68px;padding:0 24px;
+  display:flex;align-items:center;gap:16px;
+  background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transition:all var(--t);
+}
+.nav-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-0.04em}
+.nav-brand-icon{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-brand-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;gap:4px;margin:0 auto}
+.nav-link{padding:8px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:var(--text3);background:none;border:none;cursor:pointer;transition:all var(--t)}
+.nav-link:hover{color:var(--text);background:var(--surface2)}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.nav-theme{width:38px;height:38px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all var(--t)}
+.nav-theme:hover{color:var(--text);border-color:var(--border2)}
+.nav-cta{padding:9px 18px;border-radius:10px;background:var(--grad);color:#fff;font-size:13px;font-weight:700;transition:all var(--t);box-shadow:0 4px 16px rgba(99,102,241,0.35)}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(99,102,241,0.45)}
+.nav-hamburger{display:none;width:38px;height:38px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);align-items:center;justify-content:center;color:var(--text3)}
+.mobile-nav{display:none;position:fixed;top:68px;left:0;right:0;z-index:99;background:var(--glass);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:16px 24px;flex-direction:column;gap:4px}
+.mobile-nav.open{display:flex;animation:slideDown 0.2s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.mobile-nav .nav-link{width:100%;text-align:left;padding:12px 16px}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:100px 24px 60px;text-align:center;position:relative;overflow:hidden;
+}
+.hero-glow{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.2) 0%, transparent 70%),
+             radial-gradient(ellipse 50% 40% at 80% 50%, rgba(168,85,247,0.12) 0%, transparent 60%),
+             radial-gradient(ellipse 50% 40% at 20% 60%, rgba(236,72,153,0.1) 0%, transparent 60%);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 16px;border-radius:99px;
+  background:var(--surface2);border:1px solid var(--border2);
+  font-size:12px;font-weight:600;color:var(--blue2);
+  margin-bottom:24px;animation:fadeUp 0.6s ease both;
+}
+.hero-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,0.4)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero h1{
+  font-size:clamp(40px,7vw,80px);font-weight:900;letter-spacing:-0.04em;line-height:1.05;
+  margin-bottom:20px;animation:fadeUp 0.6s 0.1s ease both;
+}
+.hero h1 .grad-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{
+  font-size:clamp(15px,2vw,19px);color:var(--text3);max-width:560px;margin:0 auto 40px;
+  line-height:1.7;animation:fadeUp 0.6s 0.2s ease both;font-weight:400;
+}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fadeUp 0.6s 0.3s ease both;margin-bottom:64px}
+.btn-primary{padding:14px 28px;border-radius:var(--radius);background:var(--grad);color:#fff;font-size:15px;font-weight:700;border:none;cursor:pointer;transition:all var(--t);box-shadow:0 4px 24px rgba(99,102,241,0.4);display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,0.5)}
+.btn-secondary{padding:14px 28px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border2);color:var(--text2);font-size:15px;font-weight:600;cursor:pointer;transition:all var(--t);display:inline-flex;align-items:center;gap:8px}
+.btn-secondary:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;animation:fadeUp 0.6s 0.4s ease both}
+.stat-item{text-align:center}
+.stat-num{font-size:28px;font-weight:800;letter-spacing:-0.03em;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:12px;color:var(--text3);font-weight:500;margin-top:2px}
+
+/* ── Generator Section ───────────────────────────────────────────────────── */
+.generator{padding:80px 24px;background:var(--bg2)}
+.container{max-width:1100px;margin:0 auto}
+.section-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:99px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);font-size:11px;font-weight:700;color:var(--blue2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px}
+.section-title{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-0.03em;margin-bottom:10px}
+.section-sub{font-size:15px;color:var(--text3);margin-bottom:40px;max-width:500px}
+.gen-layout{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+
+/* Generator Card */
+.gen-card{
+  background:var(--glass);backdrop-filter:blur(20px);
+  border:1px solid var(--border2);border-radius:var(--radius-lg);
+  padding:28px;box-shadow:var(--shadow);
+}
+.gen-section-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.gen-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Type selector */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+.type-btn{
+  padding:12px 8px;border-radius:var(--radius-sm);
+  background:var(--input-bg);border:1.5px solid var(--border);
+  color:var(--text3);font-size:12px;font-weight:600;text-align:center;
+  cursor:pointer;transition:all var(--t);display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.type-btn svg{transition:all var(--t)}
+.type-btn:hover{border-color:var(--blue);color:var(--blue)}
+.type-btn.active{border-color:var(--blue);background:rgba(99,102,241,0.12);color:var(--blue2)}
+
+/* Form fields */
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:600;color:var(--text3);display:block;margin-bottom:7px;letter-spacing:0.02em}
+.form-input{
+  width:100%;padding:11px 14px;
+  background:var(--input-bg);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-size:13px;color:var(--text);
+  outline:none;transition:border-color var(--t),box-shadow var(--t);
+  font-family:inherit;
+}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(99,102,241,0.15)}
+.form-input::placeholder{color:var(--text4)}
+select.form-input{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238888A8' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;-webkit-appearance:none;padding-right:34px}
+
+/* Customization row */
+.custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.color-group{display:flex;flex-direction:column;gap:7px}
+.color-row{display:flex;align-items:center;gap:10px}
+.color-swatch{width:36px;height:36px;border-radius:8px;border:2px solid var(--border2);cursor:pointer;flex-shrink:0;overflow:hidden;padding:0}
+.color-swatch input[type=color]{width:100%;height:100%;border:none;cursor:pointer;background:none;padding:0;margin:-4px}
+.color-val{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text3);padding:6px 10px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;width:88px;text-align:center}
+
+/* Logo upload */
+.logo-drop{
+  border:2px dashed var(--border2);border-radius:var(--radius-sm);
+  padding:16px;text-align:center;cursor:pointer;
+  transition:all var(--t);background:var(--input-bg);
+}
+.logo-drop:hover{border-color:var(--blue);background:rgba(99,102,241,0.06)}
+.logo-drop.has-logo{border-color:var(--green);background:rgba(16,185,129,0.06)}
+.logo-drop-text{font-size:12px;color:var(--text4);margin-top:6px}
+.logo-drop input{display:none}
+
+/* Size slider */
+.slider-wrap{display:flex;align-items:center;gap:12px}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:var(--surface3);outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--grad);cursor:pointer;border:2px solid var(--bg);box-shadow:0 2px 8px rgba(99,102,241,0.4)}
+.slider-val{font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--blue2);min-width:52px;text-align:right}
+
+/* Generate button */
+.btn-generate{
+  width:100%;padding:15px;border-radius:var(--radius);
+  background:var(--grad);color:#fff;font-size:15px;font-weight:800;
+  border:none;cursor:pointer;transition:all var(--t);
+  box-shadow:0 4px 24px rgba(99,102,241,0.4);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:8px;position:relative;overflow:hidden;
+}
+.btn-generate::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);transform:translateX(-100%);transition:transform 0.5s ease}
+.btn-generate:hover::before{transform:translateX(100%)}
+.btn-generate:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,0.5)}
+.btn-generate:active{transform:translateY(0)}
+.btn-generate.loading{pointer-events:none;opacity:0.85}
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none}
+.btn-generate.loading .spinner{display:block}
+.btn-generate.loading .btn-text{opacity:0.7}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Preview Panel */
+.preview-card{
+  background:var(--glass);backdrop-filter:blur(20px);
+  border:1px solid var(--border2);border-radius:var(--radius-lg);
+  padding:28px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:20px;
+  position:sticky;top:88px;
+}
+.qr-frame{
+  width:100%;aspect-ratio:1;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.qr-frame canvas, .qr-frame img{max-width:100% !important;height:auto !important}
+#qrContainer{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+#qrContainer canvas{max-width:100% !important}
+.qr-placeholder{text-align:center;color:var(--text4);padding:32px}
+.qr-placeholder svg{margin:0 auto 14px;opacity:0.25}
+.qr-placeholder p{font-size:13px;line-height:1.6}
+.download-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}
+.btn-download{
+  padding:10px 6px;border-radius:10px;
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text2);font-size:12px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:all var(--t);cursor:pointer;
+}
+.btn-download:hover{border-color:var(--blue);color:var(--blue);background:rgba(99,102,241,0.08);transform:translateY(-2px)}
+.btn-download svg{color:currentColor}
+.qr-share{display:flex;gap:8px;width:100%}
+.btn-share{flex:1;padding:10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text3);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;transition:all var(--t);cursor:pointer}
+.btn-share:hover{border-color:var(--blue);color:var(--blue)}
+.qr-stats{display:flex;justify-content:space-between;width:100%;padding:12px 16px;border-radius:10px;background:var(--surface2);border:1px solid var(--border)}
+.qr-stat{text-align:center}
+.qr-stat-val{font-size:14px;font-weight:800;color:var(--text);font-family:'JetBrains Mono',monospace}
+.qr-stat-label{font-size:10px;color:var(--text4);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+
+/* ── History Section ─────────────────────────────────────────────────────── */
+.history{padding:60px 24px;background:var(--bg)}
+.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:28px}
+.history-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;cursor:pointer;transition:all var(--t);
+  display:flex;flex-direction:column;gap:12px;
+}
+.history-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 8px 24px var(--glow)}
+.history-card-qr{width:100%;aspect-ratio:1;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.history-card-qr canvas{max-width:100% !important;height:auto !important}
+.history-card-info{flex:1}
+.history-card-type{font-size:10px;font-weight:700;color:var(--blue2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
+.history-card-text{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.history-card-date{font-size:10px;color:var(--text4);margin-top:4px}
+.history-card-actions{display:flex;gap:6px}
+.history-action{flex:1;padding:7px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--text4);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px;transition:all var(--t);cursor:pointer}
+.history-action:hover{border-color:var(--blue);color:var(--blue)}
+.history-action.del:hover{border-color:var(--pink);color:var(--pink)}
+.history-empty{text-align:center;padding:48px;color:var(--text4)}
+.history-empty svg{margin:0 auto 16px;opacity:0.2}
+.clear-btn{padding:9px 18px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;transition:all var(--t)}
+.clear-btn:hover{border-color:var(--pink);color:var(--pink)}
+
+/* ── Features ────────────────────────────────────────────────────────────── */
+.features{padding:80px 24px;background:var(--bg2)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:48px}
+.feature-card{
+  padding:28px;border-radius:var(--radius-lg);
+  background:var(--glass);backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  transition:all var(--t);
+}
+.feature-card:hover{border-color:var(--blue);transform:translateY(-4px);box-shadow:0 12px 40px var(--glow)}
+.feature-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.feature-title{font-size:17px;font-weight:700;margin-bottom:10px}
+.feature-desc{font-size:13px;color:var(--text3);line-height:1.7}
+
+/* ── How It Works ────────────────────────────────────────────────────────── */
+.howitworks{padding:80px 24px;background:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;margin-top:48px;position:relative}
+.steps::before{content:'';position:absolute;top:38px;left:calc(16.66% + 28px);right:calc(16.66% + 28px);height:2px;background:var(--grad);z-index:0}
+.step{text-align:center;padding:24px;position:relative;z-index:1}
+.step-num{width:56px;height:56px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:20px;font-weight:900;color:#fff;box-shadow:0 4px 16px rgba(99,102,241,0.4)}
+.step-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--text3);line-height:1.6}
+
+/* ── Testimonials ────────────────────────────────────────────────────────── */
+.testimonials{padding:80px 24px;background:var(--bg2)}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:48px}
+.testi-card{
+  padding:28px;border-radius:var(--radius-lg);
+  background:var(--glass);backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  transition:all var(--t);
+}
+.testi-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:var(--shadow)}
+.testi-stars{display:flex;gap:3px;margin-bottom:16px}
+.testi-text{font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:20px;font-style:italic}
+.testi-author{display:flex;align-items:center;gap:12px}
+.testi-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0}
+.testi-name{font-size:14px;font-weight:700}
+.testi-role{font-size:12px;color:var(--text4);margin-top:2px}
+
+/* ── FAQ ─────────────────────────────────────────────────────────────────── */
+.faq{padding:80px 24px;background:var(--bg)}
+.faq-list{max-width:720px;margin:48px auto 0;display:flex;flex-direction:column;gap:12px}
+.faq-item{border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;transition:border-color var(--t)}
+.faq-item.open{border-color:var(--blue)}
+.faq-q{
+  width:100%;padding:18px 20px;background:var(--surface);
+  border:none;color:var(--text);font-size:14px;font-weight:600;
+  text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;
+  transition:background var(--t);
+}
+.faq-q:hover{background:var(--surface2)}
+.faq-item.open .faq-q{background:var(--surface2);color:var(--blue)}
+.faq-chevron{transition:transform 0.25s ease;flex-shrink:0;color:var(--text4)}
+.faq-item.open .faq-chevron{transform:rotate(180deg);color:var(--blue)}
+.faq-a{display:none;padding:0 20px 18px;font-size:13px;color:var(--text3);line-height:1.75;background:var(--surface2)}
+.faq-item.open .faq-a{display:block;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+.footer{
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:60px 24px 32px;
+}
+.footer-inner{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;max-width:1100px;margin:0 auto;margin-bottom:48px}
+.footer-brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-0.04em;margin-bottom:12px}
+.footer-brand-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-desc{font-size:13px;color:var(--text3);line-height:1.7;margin-bottom:20px}
+.footer-socials{display:flex;gap:8px}
+.social-btn{width:36px;height:36px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text4);transition:all var(--t)}
+.social-btn:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-2px)}
+.footer-col h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text4);margin-bottom:16px}
+.footer-links{display:flex;flex-direction:column;gap:10px}
+.footer-link{font-size:13px;color:var(--text3);transition:color var(--t);cursor:pointer}
+.footer-link:hover{color:var(--blue)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;max-width:1100px;margin:0 auto;font-size:12px;color:var(--text4)}
+.footer-bottom a{color:var(--text3);transition:color var(--t)}
+.footer-bottom a:hover{color:var(--blue)}
+
+/* ── Toast ───────────────────────────────────────────────────────────────── */
+.toast-container{position:fixed;bottom:28px;right:28px;z-index:500;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{
+  background:var(--surface);border:1px solid var(--border2);
+  padding:13px 18px;border-radius:12px;
+  font-size:13px;font-weight:600;min-width:240px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:var(--shadow-lg);pointer-events:all;
+  animation:toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--pink)}
+.toast.info{border-left:3px solid var(--blue)}
+.toast.removing{animation:toastOut 0.25s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px) scale(0.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(40px)}}
+.toast-close{margin-left:auto;background:none;border:none;color:var(--text4);font-size:16px;cursor:pointer;opacity:0.7;transition:opacity var(--t);line-height:1}
+.toast-close:hover{opacity:1}
+
+/* ── Misc ────────────────────────────────────────────────────────────────── */
+.section-header{text-align:center;margin-bottom:0}
+.accent{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.divider{height:1px;background:var(--border);margin:8px 0}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em}
+.tag-blue{background:rgba(99,102,241,0.15);color:var(--blue2)}
+.tag-green{background:rgba(16,185,129,0.15);color:var(--green)}
+.tag-purple{background:rgba(168,85,247,0.15);color:var(--purple)}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media(max-width:900px){
+  .gen-layout{grid-template-columns:1fr}
+  .preview-card{position:static}
+  .footer-inner{grid-template-columns:1fr 1fr}
+  .steps::before{display:none}
+  .nav-links{display:none}
+}
+@media(max-width:640px){
+  .nav-actions .nav-cta{display:none}
+  .nav-hamburger{display:flex}
+  .type-grid{grid-template-columns:repeat(3,1fr)}
+  .custom-grid{grid-template-columns:1fr}
+  .download-grid{grid-template-columns:1fr 1fr 1fr}
+  .footer-inner{grid-template-columns:1fr}
+  .footer-col:not(:first-child){display:none}
+  .toast-container{left:16px;right:16px;bottom:16px}
+  .toast{min-width:unset;width:100%}
+  .hero h1{font-size:36px}
+  .hero-stats{gap:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── Navbar ─────────────────────────────────────────────────────────────── -->
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">
+      <svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="11" y="11" width="3" height="3" rx="0.5"/><path d="M16 13h5M16 16h3M19 19h2M13 16v5M13 19h2"/></svg>
+    </div>
+    <span class="nav-brand-text">QRGen Pro</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="scrollTo('#generator')">Generator</button>
+    <button class="nav-link" onclick="scrollTo('#features')">Features</button>
+    <button class="nav-link" onclick="scrollTo('#howitworks')">How It Works</button>
+    <button class="nav-link" onclick="scrollTo('#faq')">FAQ</button>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-theme" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg id="themeIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+    </button>
+    <button class="nav-cta" onclick="scrollTo('#generator')">Generate Free</button>
+    <button class="nav-hamburger" id="hamburgerBtn" aria-label="Open menu">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="nav-link" onclick="scrollTo('#generator');closeMobileNav()">Generator</button>
+  <button class="nav-link" onclick="scrollTo('#features');closeMobileNav()">Features</button>
+  <button class="nav-link" onclick="scrollTo('#howitworks');closeMobileNav()">How It Works</button>
+  <button class="nav-link" onclick="scrollTo('#faq');closeMobileNav()">FAQ</button>
+</div>
+
+<!-- ── Hero ───────────────────────────────────────────────────────────────── -->
+<section class="hero" id="home" aria-label="Hero section">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-badge" role="status">
+    <span class="hero-badge-dot"></span>
+    Free · No Sign-up · Instant Generation
+  </div>
+  <h1>Generate QR Codes<br><span class="grad-text">Instantly</span></h1>
+  <p class="hero-sub">Create stunning, customizable QR codes for URLs, WiFi, contacts, and more. Download in PNG, JPG, or SVG — completely free, no account needed.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="scrollTo('#generator')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="11" y="11" width="3" height="3" rx="0.5"/></svg>
+      Start Generating
+    </button>
+    <button class="btn-secondary" onclick="scrollTo('#features')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Learn More
+    </button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">5M+</div><div class="stat-label">QR Codes Generated</div></div>
+    <div class="stat-item"><div class="stat-num">120K+</div><div class="stat-label">Happy Users</div></div>
+    <div class="stat-item"><div class="stat-num">99.9%</div><div class="stat-label">Uptime</div></div>
+    <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">QR Types</div></div>
+  </div>
+</section>
+
+<!-- ── Generator ──────────────────────────────────────────────────────────── -->
+<section class="generator" id="generator" aria-label="QR Code Generator">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/></svg>Generator</div>
+      <h2 class="section-title">Create Your QR Code</h2>
+      <p class="section-sub">Fill in the details below and customize your QR code in real time.</p>
+    </div>
+
+    <div class="gen-layout">
+      <!-- Left: Form -->
+      <div>
+        <div class="gen-card">
+          <!-- Type Selection -->
+          <div class="gen-section-title">Choose Type</div>
+          <div class="type-grid" id="typeGrid">
+            <button class="type-btn active" data-type="url" onclick="setType('url',this)">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+              URL / Link
+            </button>
+            <button class="type-btn" data-type="text" onclick="setType('text',this)">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              Plain Text
+            </button>
+            <button class="type-btn" data-type="email" onclick="setType('email',this)">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Email
+            </button>
+            <button class="type-btn" data-type="phone" onclick="setType('phone',this)">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.2 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+              Phone
+            </button>
+            <button class="type-btn" data-type="wifi" onclick="setType('wifi',this)">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+              WiFi
+            </button>
+            <button class="type-btn" data-type="social" onclick="setType('social',this)">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 2H7a5 5 0 000 10h.5L12 17l4.5-5H17A5 5 0 0017 2z"/></svg>
+              Social
+            </button>
+          </div>
+
+          <!-- Dynamic Fields -->
+          <div id="dynamicFields"></div>
+
+          <div class="divider" style="margin:20px 0"></div>
+
+          <!-- Customization -->
+          <div class="gen-section-title">Customize</div>
+
+          <div class="custom-grid">
+            <div class="color-group">
+              <div class="form-label">QR Color</div>
+              <div class="color-row">
+                <div class="color-swatch"><input type="color" id="qrColor" value="#000000" oninput="updateColorVal('qrColor','qrColorVal')"></div>
+                <div class="color-val" id="qrColorVal">#000000</div>
+              </div>
+            </div>
+            <div class="color-group">
+              <div class="form-label">Background</div>
+              <div class="color-row">
+                <div class="color-swatch"><input type="color" id="bgColor" value="#ffffff" oninput="updateColorVal('bgColor','bgColorVal')"></div>
+                <div class="color-val" id="bgColorVal">#ffffff</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="custom-grid" style="margin-top:14px">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Error Correction</label>
+              <select class="form-input" id="errorLevel">
+                <option value="L">Low (7%)</option>
+                <option value="M" selected>Medium (15%)</option>
+                <option value="Q">Quartile (25%)</option>
+                <option value="H">High (30%)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Style</label>
+              <select class="form-input" id="qrStyle">
+                <option value="square">Square Dots</option>
+                <option value="round">Round Dots</option>
+                <option value="classic">Classic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:14px">
+            <label class="form-label">Size: <span id="sizeLabel" style="color:var(--blue2);font-family:'JetBrains Mono',monospace">256px</span></label>
+            <div class="slider-wrap">
+              <input type="range" class="slider" id="sizeSlider" min="128" max="512" step="32" value="256" oninput="updateSize(this.value)">
+              <div class="slider-val" id="sizeVal">256px</div>
+            </div>
+          </div>
+
+          <!-- Logo Upload -->
+          <div class="form-group">
+            <label class="form-label">Logo / Icon (optional)</label>
+            <div class="logo-drop" id="logoDrop" onclick="document.getElementById('logoInput').click()">
+              <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(this)">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto;color:var(--text4)"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <div class="logo-drop-text" id="logoDropText">Click to upload logo (PNG, JPG, SVG)</div>
+            </div>
+          </div>
+
+          <button class="btn-generate" id="generateBtn" onclick="generateQR()">
+            <div class="spinner" id="spinner"></div>
+            <svg class="btn-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="11" y="11" width="3" height="3" rx="0.5"/><path d="M16 13h5M16 16h3M19 19h2M13 16v5M13 19h2"/></svg>
+            <span class="btn-text">Generate QR Code</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Preview -->
+      <div class="preview-card">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:14px;font-weight:700">Preview</div>
+          <span class="tag tag-blue" id="previewType">URL</span>
+        </div>
+        <div class="qr-frame">
+          <div id="qrContainer">
+            <div class="qr-placeholder">
+              <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="11" y="11" width="3" height="3"/><path d="M16 13h5M16 16h3M19 19h2M13 16v5M13 19h2"/></svg>
+              <p>Configure your settings and click <strong>Generate</strong> to create your QR code</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-stats" id="qrStats" style="display:none">
+          <div class="qr-stat"><div class="qr-stat-val" id="statSize">—</div><div class="qr-stat-label">Size</div></div>
+          <div class="qr-stat"><div class="qr-stat-val" id="statType">—</div><div class="qr-stat-label">Type</div></div>
+          <div class="qr-stat"><div class="qr-stat-val" id="statChars">—</div><div class="qr-stat-label">Chars</div></div>
+        </div>
+
+        <div class="download-grid" id="downloadBtns" style="display:none">
+          <button class="btn-download" onclick="downloadQR('png')">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            PNG
+          </button>
+          <button class="btn-download" onclick="downloadQR('jpg')">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            JPG
+          </button>
+          <button class="btn-download" onclick="downloadQR('svg')">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            SVG
+          </button>
+        </div>
+
+        <div class="qr-share" id="shareRow" style="display:none">
+          <button class="btn-share" onclick="copyQRLink()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+            Copy Link
+          </button>
+          <button class="btn-share" onclick="saveToHistory()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── History ─────────────────────────────────────────────────────────────── -->
+<section class="history" id="history" aria-label="QR Code History">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:0">
+      <div>
+        <div class="section-badge"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 3h6l2 3H3z"/><path d="M3 6v14a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1h-9"/></svg>History</div>
+        <h2 class="section-title">Recent QR Codes</h2>
+        <p class="section-sub">Your generated codes are saved locally in your browser.</p>
+      </div>
+      <button class="clear-btn" onclick="clearHistory()">Clear History</button>
+    </div>
+    <div class="history-grid" id="historyGrid"></div>
+  </div>
+</section>
+
+<!-- ── Features ───────────────────────────────────────────────────────────── -->
+<section class="features" id="features" aria-label="Features">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">✨ Features</div>
+      <h2 class="section-title">Everything You Need</h2>
+      <p class="section-sub" style="margin:0 auto">Powerful features that make QRGen Pro the best choice for professionals and creators alike.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(99,102,241,0.15)"><svg width="24" height="24" fill="none" stroke="#818CF8" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="11" y="11" width="3" height="3" rx="0.5"/><path d="M16 13h5M16 16h3M19 19h2M13 16v5M13 19h2"/></svg></div>
+        <div class="feature-title">6 QR Code Types</div>
+        <div class="feature-desc">Generate QR codes for URLs, plain text, emails, phone numbers, WiFi credentials, and social media links — all from one place.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(168,85,247,0.15)"><svg width="24" height="24" fill="none" stroke="#A855F7" stroke-width="2" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/><circle cx="8.5" cy="15.5" r="2.5"/><line x1="13.5" y1="9" x2="17.5" y2="13"/><line x1="13.5" y1="9" x2="8.5" y2="13"/></svg></div>
+        <div class="feature-title">Full Customization</div>
+        <div class="feature-desc">Choose colors, size, error correction levels, and even add your own logo or icon overlay to create branded QR codes.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(236,72,153,0.15)"><svg width="24" height="24" fill="none" stroke="#EC4899" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+        <div class="feature-title">Multiple Download Formats</div>
+        <div class="feature-desc">Export your QR codes in PNG for web, JPG for documents, or SVG for perfect vector scaling at any size — all formats free.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(16,185,129,0.15)"><svg width="24" height="24" fill="none" stroke="#10B981" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="feature-title">Privacy First</div>
+        <div class="feature-desc">Everything runs in your browser. No data is sent to our servers, no sign-up required, and your history is stored only on your device.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(245,158,11,0.15)"><svg width="24" height="24" fill="none" stroke="#F59E0B" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <div class="feature-title">QR Code History</div>
+        <div class="feature-desc">Your previously generated codes are automatically saved in your browser's local storage so you can always access, reuse, or re-download them.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(99,102,241,0.15)"><svg width="24" height="24" fill="none" stroke="#818CF8" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <div class="feature-title">Mobile Optimized</div>
+        <div class="feature-desc">Fully responsive design works perfectly on any device — phone, tablet, or desktop. Generate QR codes on the go with ease.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────────────────────────────── -->
+<section class="howitworks" id="howitworks" aria-label="How It Works">
+  <div class="container">
+    <div class="section-header" style="text-align:center">
+      <div class="section-badge">⚡ Simple</div>
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-sub" style="margin:0 auto">Create a professional QR code in three easy steps — takes less than 30 seconds.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Choose Type</div>
+        <div class="step-desc">Select from URL, text, email, phone, WiFi, or social media. Each type has smart, tailored input fields.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Customize</div>
+        <div class="step-desc">Pick your colors, size, error correction level, and optionally upload a logo for branded QR codes.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Download</div>
+        <div class="step-desc">Click generate and instantly download your QR code in PNG, JPG, or SVG format. It's that simple.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Testimonials ───────────────────────────────────────────────────────── -->
+<section class="testimonials" id="testimonials" aria-label="Testimonials">
+  <div class="container">
+    <div class="section-header" style="text-align:center">
+      <div class="section-badge">💬 Reviews</div>
+      <h2 class="section-title">Loved by Creators</h2>
+      <p class="section-sub" style="margin:0 auto">See what professionals and businesses say about QRGen Pro.</p>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+        <div class="testi-text">"QRGen Pro is hands down the best free QR generator I've used. The customization options are incredible — I can add my brand colors and logo in seconds. My clients are always impressed by the quality."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#6366F1,#A855F7)">KA</div>
+          <div><div class="testi-name">Kwame Asante</div><div class="testi-role">Brand Designer · Accra, Ghana</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+        <div class="testi-text">"I use QRGen Pro daily for my restaurant menus. The WiFi QR code feature is a game-changer — customers just scan and connect. The SVG export keeps everything sharp on our printed menus."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#EC4899,#F59E0B)">AO</div>
+          <div><div class="testi-name">Amara Osei</div><div class="testi-role">Restaurant Owner · Cape Coast</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">⭐⭐⭐⭐⭐</div>
+        <div class="testi-text">"Finally a QR generator that doesn't require an account or charge for basic features. The dark mode is a nice touch too. I've recommended it to my entire tech team at our startup."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#10B981,#6366F1)">SM</div>
+          <div><div class="testi-name">Sofia Mensah</div><div class="testi-role">CTO · BuildStack.io</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ────────────────────────────────────────────────────────────────── -->
+<section class="faq" id="faq" aria-label="Frequently Asked Questions">
+  <div class="container">
+    <div class="section-header" style="text-align:center">
+      <div class="section-badge">❓ FAQ</div>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <p class="section-sub" style="margin:0 auto">Everything you need to know about QRGen Pro.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <button class="faq-q">Is QRGen Pro really free?<svg class="faq-chevron" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a">Yes, 100% free. There are no hidden fees, no premium tiers for basic features, and no sign-up required. All QR types, customization options, and download formats are completely free to use.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <button class="faq-q">Do my QR codes expire?<svg class="faq-chevron" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a">No, static QR codes generated by QRGen Pro never expire. As long as the destination (like a website URL) is live, your QR code will continue to work indefinitely. Download and use them forever.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <button class="faq-q">What file formats can I download?<svg class="faq-chevron" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a">You can download your QR codes in PNG (ideal for digital use), JPG (great for documents and printing), and SVG (perfect for professional print materials as it scales infinitely without losing quality).</div>
+      </div>
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <button class="faq-q">Is my data safe? Are my QR codes stored on your servers?<svg class="faq-chevron" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a">Your privacy is our priority. All QR generation happens directly in your browser using JavaScript — no data is ever sent to our servers. Your QR history is stored only in your browser's local storage and never leaves your device.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <button class="faq-q">What is Error Correction Level?<svg class="faq-chevron" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a">Error correction allows a QR code to be scanned even if it's partially damaged or obscured. Level L (Low) is most compact; Level H (High) can restore up to 30% of damaged data. If you're adding a logo, use Level H for best results.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFAQ(this)">
+        <button class="faq-q">Can I add my logo to the QR code?<svg class="faq-chevron" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="faq-a">Yes! Upload any PNG, JPG, or SVG logo using the logo upload field. We recommend using High error correction level when adding a logo to ensure reliable scanning. Keep logos under 30% of the QR code area for best results.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ──────────────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">
+        <div class="nav-brand-icon" style="width:30px;height:30px;border-radius:8px">
+          <svg width="17" height="17" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="11" y="11" width="3" height="3" rx="0.5"/></svg>
+        </div>
+        <span class="footer-brand-text">QRGen Pro</span>
+      </div>
+      <div class="footer-desc">The fastest, most beautiful way to create QR codes for free. No account required, no data collected, no limits.</div>
+      <div class="footer-socials">
+        <a class="social-btn" href="#" aria-label="Twitter/X"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20L20 4"/></svg></a>
+        <a class="social-btn" href="#" aria-label="GitHub"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg></a>
+        <a class="social-btn" href="#" aria-label="LinkedIn"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a class="social-btn" href="#" aria-label="Instagram"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <div class="footer-links">
+        <span class="footer-link" onclick="scrollTo('#generator')">QR Generator</span>
+        <span class="footer-link" onclick="scrollTo('#features')">Features</span>
+        <span class="footer-link" onclick="scrollTo('#history')">History</span>
+        <span class="footer-link">API (Coming Soon)</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>QR Types</h4>
+      <div class="footer-links">
+        <span class="footer-link">URL / Website</span>
+        <span class="footer-link">WiFi Network</span>
+        <span class="footer-link">Email</span>
+        <span class="footer-link">Phone Number</span>
+        <span class="footer-link">Social Media</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <div class="footer-links">
+        <span class="footer-link" onclick="scrollTo('#faq')">FAQ</span>
+        <span class="footer-link">Privacy Policy</span>
+        <span class="footer-link">Terms of Service</span>
+        <span class="footer-link">Contact</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 QRGen Pro. Built with ❤️ by <a href="#">FameDev</a></div>
+    <div><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Cookies</a></div>
+  </div>
+</footer>
+
+<script>
+/* ── State ─────────────────────────────────────────────────────────────── */
+let currentType = 'url';
+let currentQRData = null;
+let logoDataURL = null;
+let qrInstance = null;
+let history = JSON.parse(localStorage.getItem('qrgen_history') || '[]');
+
+/* ── Theme ─────────────────────────────────────────────────────────────── */
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', newTheme);
+  localStorage.setItem('qrgen_theme', newTheme);
+  const icon = document.getElementById('themeIcon');
+  icon.innerHTML = isDark
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+}
+
+/* ── Nav ───────────────────────────────────────────────────────────────── */
+function scrollTo(id) {
+  document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+document.getElementById('hamburgerBtn').addEventListener('click', () => {
+  document.getElementById('mobileNav').classList.toggle('open');
+});
+function closeMobileNav() {
+  document.getElementById('mobileNav').classList.remove('open');
+}
+
+/* ── Mobile hamburger ──────────────────────────────────────────────────── */
+document.addEventListener('click', e => {
+  const nav = document.getElementById('mobileNav');
+  const btn = document.getElementById('hamburgerBtn');
+  if (!nav.contains(e.target) && !btn.contains(e.target)) nav.classList.remove('open');
+});
+
+/* ── Type Selector ─────────────────────────────────────────────────────── */
+const typeFields = {
+  url: `
+    <div class="form-group">
+      <label class="form-label">Website URL</label>
+      <input class="form-input" id="f_url" type="url" placeholder="https://yourwebsite.com" value="https://famejr.dev">
+    </div>`,
+  text: `
+    <div class="form-group">
+      <label class="form-label">Text Content</label>
+      <textarea class="form-input" id="f_text" rows="3" placeholder="Enter any text here…" style="resize:vertical">Hello from QRGen Pro!</textarea>
+    </div>`,
+  email: `
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" id="f_email" type="email" placeholder="hello@example.com" value="famejr58@gmail.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Subject (optional)</label>
+      <input class="form-input" id="f_subject" placeholder="Subject line">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Body (optional)</label>
+      <textarea class="form-input" id="f_body" rows="2" placeholder="Email body…" style="resize:vertical"></textarea>
+    </div>`,
+  phone: `
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <input class="form-input" id="f_phone" type="tel" placeholder="+233 55 611 8341" value="+233556118341">
+    </div>`,
+  wifi: `
+    <div class="form-group">
+      <label class="form-label">Network Name (SSID)</label>
+      <input class="form-input" id="f_ssid" placeholder="MyHomeNetwork">
+    </div>
+    <div class="custom-grid">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="f_pass" type="password" placeholder="••••••••">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Security</label>
+        <select class="form-input" id="f_sec">
+          <option value="WPA">WPA/WPA2</option>
+          <option value="WEP">WEP</option>
+          <option value="nopass">None</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:14px">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text3)">
+        <input type="checkbox" id="f_hidden" style="accent-color:var(--blue)"> Hidden Network
+      </label>
+    </div>`,
+  social: `
+    <div class="form-group">
+      <label class="form-label">Platform</label>
+      <select class="form-input" id="f_platform">
+        <option value="https://instagram.com/">Instagram</option>
+        <option value="https://twitter.com/">Twitter / X</option>
+        <option value="https://linkedin.com/in/">LinkedIn</option>
+        <option value="https://tiktok.com/@">TikTok</option>
+        <option value="https://youtube.com/@">YouTube</option>
+        <option value="https://github.com/">GitHub</option>
+        <option value="https://wa.me/">WhatsApp</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username / Handle</label>
+      <input class="form-input" id="f_handle" placeholder="yourhandle" value="famejr">
+    </div>`,
+};
+
+function setType(type, btn) {
+  currentType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dynamicFields').innerHTML = typeFields[type];
+  document.getElementById('previewType').textContent = type.toUpperCase();
+}
+
+function buildQRData() {
+  switch(currentType) {
+    case 'url': return document.getElementById('f_url')?.value || '';
+    case 'text': return document.getElementById('f_text')?.value || '';
+    case 'email': {
+      const e = document.getElementById('f_email')?.value || '';
+      const s = document.getElementById('f_subject')?.value || '';
+      const b = document.getElementById('f_body')?.value || '';
+      let str = `mailto:${e}`;
+      const params = [];
+      if (s) params.push(`subject=${encodeURIComponent(s)}`);
+      if (b) params.push(`body=${encodeURIComponent(b)}`);
+      if (params.length) str += '?' + params.join('&');
+      return str;
+    }
+    case 'phone': return `tel:${document.getElementById('f_phone')?.value || ''}`;
+    case 'wifi': {
+      const ssid = document.getElementById('f_ssid')?.value || '';
+      const pass = document.getElementById('f_pass')?.value || '';
+      const sec = document.getElementById('f_sec')?.value || 'WPA';
+      const hidden = document.getElementById('f_hidden')?.checked ? 'true' : 'false';
+      return `WIFI:T:${sec};S:${ssid};P:${pass};H:${hidden};;`;
+    }
+    case 'social': {
+      const base = document.getElementById('f_platform')?.value || '';
+      const handle = document.getElementById('f_handle')?.value || '';
+      return base + handle;
+    }
+    default: return '';
+  }
+}
+
+/* ── Color Sync ────────────────────────────────────────────────────────── */
+function updateColorVal(inputId, labelId) {
+  document.getElementById(labelId).textContent = document.getElementById(inputId).value;
+}
+
+/* ── Size Sync ─────────────────────────────────────────────────────────── */
+function updateSize(val) {
+  document.getElementById('sizeLabel').textContent = val + 'px';
+  document.getElementById('sizeVal').textContent = val + 'px';
+}
+
+/* ── Logo Upload ───────────────────────────────────────────────────────── */
+function handleLogoUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    logoDataURL = e.target.result;
+    document.getElementById('logoDrop').classList.add('has-logo');
+    document.getElementById('logoDropText').textContent = `✓ ${file.name} uploaded`;
+    showToast('success', '✅', 'Logo uploaded successfully!');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── Generate QR ───────────────────────────────────────────────────────── */
+function generateQR() {
+  const data = buildQRData();
+  if (!data.trim()) { showToast('error', '❌', 'Please enter some content first.'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  btn.classList.add('loading');
+  document.getElementById('spinner').style.display = 'block';
+  document.querySelector('.btn-icon')?.style && (document.querySelector('.btn-icon').style.display = 'none');
+
+  setTimeout(() => {
+    try {
+      const size = parseInt(document.getElementById('sizeSlider').value);
+      const fgColor = document.getElementById('qrColor').value;
+      const bgColorVal = document.getElementById('bgColor').value;
+      const errLevel = document.getElementById('errorLevel').value;
+
+      const container = document.getElementById('qrContainer');
+      container.innerHTML = '';
+
+      const qrDiv = document.createElement('div');
+      qrDiv.id = 'qrCanvas';
+      qrDiv.style.cssText = `display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;max-width:100%;`;
+      container.appendChild(qrDiv);
+
+      const errMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
+
+      qrInstance = new QRCode(qrDiv, {
+        text: data,
+        width: size,
+        height: size,
+        colorDark: fgColor,
+        colorLight: bgColorVal,
+        correctLevel: errMap[errLevel] || QRCode.CorrectLevel.M,
+      });
+
+      currentQRData = { data, type: currentType, size, fgColor, bgColorVal, errLevel, timestamp: Date.now() };
+
+      // Add logo overlay if uploaded
+      if (logoDataURL) {
+        setTimeout(() => {
+          const canvas = qrDiv.querySelector('canvas');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            const logo = new Image();
+            logo.onload = () => {
+              const s = size * 0.22;
+              const x = (size - s) / 2;
+              const y = (size - s) / 2;
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(x - 4, y - 4, s + 8, s + 8);
+              ctx.drawImage(logo, x, y, s, s);
+            };
+            logo.src = logoDataURL;
+          }
+        }, 100);
+      }
+
+      // Show UI
+      document.getElementById('qrStats').style.display = 'flex';
+      document.getElementById('downloadBtns').style.display = 'grid';
+      document.getElementById('shareRow').style.display = 'flex';
+      document.getElementById('statSize').textContent = size + 'px';
+      document.getElementById('statType').textContent = currentType.toUpperCase();
+      document.getElementById('statChars').textContent = data.length;
+
+      showToast('success', '🎉', 'QR code generated successfully!');
+      autoSaveToHistory();
+
+    } catch(err) {
+      showToast('error', '❌', 'Error generating QR code. Try different content.');
+      console.error(err);
+    } finally {
+      btn.classList.remove('loading');
+      document.getElementById('spinner').style.display = 'none';
+      const btnIcon = document.querySelector('.btn-icon');
+      if (btnIcon) btnIcon.style.display = '';
+    }
+  }, 600);
+}
+
+/* ── Download ──────────────────────────────────────────────────────────── */
+function getCanvas() {
+  return document.querySelector('#qrCanvas canvas');
+}
+
+function downloadQR(format) {
+  if (!currentQRData) { showToast('info', 'ℹ️', 'Generate a QR code first.'); return; }
+  const canvas = getCanvas();
+  if (!canvas) { showToast('error', '❌', 'Canvas not found. Please regenerate.'); return; }
+
+  if (format === 'svg') {
+    const size = currentQRData.size;
+    // Build SVG using canvas pixel data for a clean export
+    const dataUrl = canvas.toDataURL('image/png');
+    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <image href="${dataUrl}" width="${size}" height="${size}"/>
+</svg>`;
+    const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'qrcode.svg'; a.click();
+    URL.revokeObjectURL(url);
+    showToast('success', '⬇️', 'SVG downloaded!');
+    return;
+  }
+
+  const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
+  const ext = format;
+
+  if (format === 'jpg') {
+    // JPG needs white bg
+    const tmp = document.createElement('canvas');
+    tmp.width = canvas.width; tmp.height = canvas.height;
+    const ctx = tmp.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, tmp.width, tmp.height);
+    ctx.drawImage(canvas, 0, 0);
+    tmp.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `qrcode.${ext}`; a.click();
+      URL.revokeObjectURL(url);
+    }, mimeType, 0.95);
+  } else {
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `qrcode.${ext}`; a.click();
+      URL.revokeObjectURL(url);
+    }, mimeType);
+  }
+  showToast('success', '⬇️', `${format.toUpperCase()} downloaded!`);
+}
+
+/* ── Copy Link ─────────────────────────────────────────────────────────── */
+function copyQRLink() {
+  if (!currentQRData) return;
+  navigator.clipboard?.writeText(currentQRData.data).then(() => {
+    showToast('success', '📋', 'Content copied to clipboard!');
+  }).catch(() => {
+    showToast('info', 'ℹ️', 'Copy not supported in this browser.');
+  });
+}
+
+/* ── History ───────────────────────────────────────────────────────────── */
+function autoSaveToHistory() {
+  if (!currentQRData) return;
+  const canvas = getCanvas();
+  if (!canvas) return;
+  const thumbnail = canvas.toDataURL('image/png');
+  const entry = { ...currentQRData, thumbnail, id: Date.now() };
+  history = [entry, ...history.filter(h => h.data !== entry.data)].slice(0, 16);
+  localStorage.setItem('qrgen_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function saveToHistory() {
+  autoSaveToHistory();
+  showToast('success', '💾', 'Saved to history!');
+}
+
+function clearHistory() {
+  history = [];
+  localStorage.removeItem('qrgen_history');
+  renderHistory();
+  showToast('info', '🗑️', 'History cleared.');
+}
+
+function deleteHistoryItem(id) {
+  history = history.filter(h => h.id !== id);
+  localStorage.setItem('qrgen_history', JSON.stringify(history));
+  renderHistory();
+  showToast('info', '🗑️', 'Item removed from history.');
+}
+
+function loadFromHistory(item) {
+  // Pre-fill fields
+  currentType = item.type;
+  document.querySelectorAll('.type-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.type === item.type);
+  });
+  document.getElementById('dynamicFields').innerHTML = typeFields[item.type] || '';
+  document.getElementById('previewType').textContent = item.type.toUpperCase();
+  document.getElementById('qrColor').value = item.fgColor || '#000000';
+  document.getElementById('bgColor').value = item.bgColorVal || '#ffffff';
+  updateColorVal('qrColor', 'qrColorVal');
+  updateColorVal('bgColor', 'bgColorVal');
+  showToast('info', '↩️', 'Loaded from history. Click Generate to recreate.');
+  scrollTo('#generator');
+}
+
+function renderHistory() {
+  const grid = document.getElementById('historyGrid');
+  if (!history.length) {
+    grid.innerHTML = `<div class="history-empty" style="grid-column:1/-1"><svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="11" y="11" width="3" height="3"/><path d="M16 13h5M16 16h3M19 19h2M13 16v5M13 19h2"/></svg><p>No QR codes generated yet. Create your first one above!</p></div>`;
+    return;
+  }
+  grid.innerHTML = history.map(item => `
+    <div class="history-card">
+      <div class="history-card-qr">
+        <img src="${item.thumbnail}" alt="QR Code" style="max-width:100%;height:auto;border-radius:6px">
+      </div>
+      <div class="history-card-info">
+        <div class="history-card-type">${item.type}</div>
+        <div class="history-card-text" title="${item.data}">${item.data}</div>
+        <div class="history-card-date">${new Date(item.timestamp).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}</div>
+      </div>
+      <div class="history-card-actions">
+        <button class="history-action" onclick="loadFromHistory(${JSON.stringify(item).replace(/"/g,'&quot;')})">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          Reload
+        </button>
+        <button class="history-action del" onclick="deleteHistoryItem(${item.id})">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
+          Delete
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── FAQ ───────────────────────────────────────────────────────────────── */
+function toggleFAQ(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+/* ── Toast ─────────────────────────────────────────────────────────────── */
+function showToast(type, icon, message) {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span style="font-size:16px">${icon}</span><span style="flex:1">${message}</span><button class="toast-close" onclick="dismissToast(this.parentElement)">×</button>`;
+  container.appendChild(el);
+  setTimeout(() => dismissToast(el), 3800);
+}
+function dismissToast(el) {
+  if (!el || !el.parentElement) return;
+  el.classList.add('removing');
+  setTimeout(() => el.remove(), 250);
+}
+
+/* ── Init ──────────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  // Apply saved theme
+  const saved = localStorage.getItem('qrgen_theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  // Init type fields
+  document.getElementById('dynamicFields').innerHTML = typeFields['url'];
+  // Render history
+  renderHistory();
+  // Color label sync
+  updateColorVal('qrColor', 'qrColorVal');
+  updateColorVal('bgColor', 'bgColorVal');
+  // Keyboard shortcut: Ctrl+Enter to generate
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generateQR();
+  });
+  // Drag-drop logo
+  const drop = document.getElementById('logoDrop');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor = 'var(--blue)'; });
+  drop.addEventListener('dragleave', () => { drop.style.borderColor = ''; });
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.style.borderColor = '';
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const input = document.getElementById('logoInput');
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      handleLogoUpload(input);
+    }
+  });
+});
+</script>
+</body>
+</html>
